@@ -1,56 +1,50 @@
-# Smart Dictation Assistant (Wispr Flow Clone)
+# Smart Dictation
 
-A macOS desktop application that converts live speech into polished text by removing filler words, correcting self-edits, and automatically typing the cleaned text into any active application.
+A 100% local, private macOS voice dictation utility built with **Tauri v2**, **React + TypeScript**, and a **managed Python backend** (`faster-whisper` + **Apple Foundation Models** / **Ollama**). Zero cloud AI APIs and zero API keys required.
 
-## Features
-- **Global Hotkey (Option + Space)**: Press to start recording, press again to stop.
-- **AI Cleanup**: Powered by Google Gemini 2.5 Flash API to perfectly clean up speech.
-- **Auto Paste**: Directly types into any active application on your Mac using `Cmd+V`.
-- **Private & Local Audio**: Audio is processed locally using `faster-whisper`.
-- **Beautiful Dark UI**: Minimalist and sleek settings menu.
+## Highlights
+- **100% On-Device AI Cleanup**:
+  - **Apple Foundation Models** (macOS 26+ Apple Intelligence on-device model via native Swift helper)
+  - **Ollama** (local models like `gemma3:1b`, `llama3`, auto-discovered from `localhost:11434`)
+  - **Local Raw** (direct Whisper transcription with no rewriting)
+- **Floating Dictation Pill HUD**: Non-activating translucent overlay with a live 24-bar audio waveform, elapsed timer, morphing states (*Listening → Transcribing → Polishing → Pasted*), and `Esc` cancel.
+- **Deterministic Global Hotkeys**: Configurable macOS `CGEventTap` supporting **Right Option (Hold to talk / Double-tap hands-free)**, **Double-Tap Either Option**, and **Option + Space Toggle**.
+- **Native Auto-Paste + Clipboard Restore**: Fast `CGEvent` `Cmd+V` paste that preserves your previous clipboard contents.
+- **Menu Bar Utility**: Lives quietly in the macOS menu bar when the main window is closed.
+- **Dictation Modes & Custom Dictionary**: Built-in **Raw**, **Clean**, **Email**, **Concise**, and **Technical** modes plus custom modes and vocabulary hints.
+- **Searchable History & Word Diff**: Local SQLite store in `~/Library/Application Support/SmartDictation/dictation.db`.
+- **Live Diagnostics**: Checks macOS permissions, Python sidecar status, Whisper model preload state, Apple Foundation Models availability, Ollama reachability, and backend logs.
 
-## Architecture
-- **Frontend**: HTML/CSS/JS wrapped in Tauri for a fast, native-feeling macOS App.
-- **Backend**: Python HTTP server (FastAPI) handling local AI generation and clipboard manipulation.
+## Setup
 
-## Setup Instructions
-
-### 1. Python Environment Setup
-Navigate to the `smart-dictation` directory and set up the Python environment:
+### 1. Python Environment
 ```bash
+cd smart-dictation
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Tauri App Setup
-Ensure you have the latest Rust toolchain (`rustup update`) and Node.js.
+### 2. Frontend Dependencies
 ```bash
 npm install
 ```
 
-### 3. Running for Development
-You need to run the Python backend, then launch the Tauri app.
-In Terminal 1 (Python Backend):
+### 3. (Optional) Compile Apple Foundation Models Helper
+On macOS 26+ with Xcode Command Line Tools installed:
 ```bash
-source venv/bin/activate
-python python/main.py
+npm run build:apple-fm
 ```
-In Terminal 2 (Tauri UI):
+If you prefer Ollama or haven't compiled the helper yet, switch the engine to **Ollama** or **Local Raw** in **Settings** (`⌘4`).
+
+### 4. Run in Development
 ```bash
 npm run tauri dev
 ```
 
-### 4. Building for Release (DMG)
-To build a macOS application (`.app`) and a disk image (`.dmg`):
+## Testing & Verification
 ```bash
-npm run tauri build
+python3 -m unittest discover -s tests
+npx tsc --noEmit && npm run build
+cd src-tauri && cargo check
 ```
-Note: The Python backend currently needs to be started manually. In a fully polished production release, the Python environment would be bundled using `PyInstaller` and spawned as a Tauri Sidecar. For this MVP, Tauri spawns the local Python script automatically, but assumes `venv` is configured on the host machine.
-
-## Privacy & Permissions
-- **Microphone**: Needed to capture your voice.
-- **Accessibility**: Needed to simulate the `Cmd+V` keystroke into the active application.
-
----
-*Built with Antigravity & Tauri.*

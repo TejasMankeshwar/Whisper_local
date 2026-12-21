@@ -1,9 +1,7 @@
-faster-whisper
-google-generativeai
-sounddevice
-numpy
-scipy
-fastapi
-uvicorn
-pynput
-pyperclip
+faster-whisper>=1.1.0
+sounddevice>=0.4.6
+numpy>=1.26.0
+scipy>=1.11.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pyperclip>=1.9.0

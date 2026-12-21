@@ -1,7 +1,0 @@
-{
-    "provider": "gemini",
-    "api_key": "AIzaSyDOecDe8cYHk17zwh8YHxk-IrkcRh6RSdc",
-    "ollama_model": "gemma3:1b",
-    "auto_paste": true,
-    "language": "en"
-}
